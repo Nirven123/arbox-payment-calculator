@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>מחשבון סליקה | Arbox</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💳</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Hebrew:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EEF1F7; --surface:#FFFFFF; --ink:#14203D; --muted:#5A6684; --line:#D9DFEA;
+  --brand:#1F4FD8; --navy:#0C1838; --on-navy:#FFFFFF; --on-navy-muted:#A9B6D9; --navy-line:rgba(255,255,255,.28);
+  --sel:#0C1838; --sel-ink:#FFFFFF; --sel-muted:#B9C5E6;
+  --tray:#E2E7F1; --paper:#FFFFFF; --paper-line:#C9D1E0;
+  --ok:#0F8A5F; --ok-soft:#E2F3EB; --warn:#A8640F; --warn-soft:#FBEFDF; --field:#FFFFFF;
+  --shadow:rgba(20,32,61,.16);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0B1222; --surface:#141D33; --ink:#E6EBF5; --muted:#9AA6BF; --line:#27324D;
+    --brand:#7B9BFF; --navy:#070E24; --on-navy:#FFFFFF; --on-navy-muted:#9FB0DA; --navy-line:rgba(255,255,255,.22);
+    --sel:#2A44A8; --sel-ink:#FFFFFF; --sel-muted:#C7D2F3;
+    --tray:#0F1830; --paper:#1A2540; --paper-line:#33415F;
+    --ok:#46C38F; --ok-soft:#123226; --warn:#E3A452; --warn-soft:#382813; --field:#111A2E;
+    --shadow:rgba(0,0,0,.45);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0B1222; --surface:#141D33; --ink:#E6EBF5; --muted:#9AA6BF; --line:#27324D;
+  --brand:#7B9BFF; --navy:#070E24; --on-navy:#FFFFFF; --on-navy-muted:#9FB0DA; --navy-line:rgba(255,255,255,.22);
+  --sel:#2A44A8; --sel-ink:#FFFFFF; --sel-muted:#C7D2F3;
+  --tray:#0F1830; --paper:#1A2540; --paper-line:#33415F;
+  --ok:#46C38F; --ok-soft:#123226; --warn:#E3A452; --warn-soft:#382813; --field:#111A2E;
+  --shadow:rgba(0,0,0,.45);
+  color-scheme: dark;
+}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans Hebrew","Segoe UI",Arial,sans-serif;font-size:15px;line-height:1.55}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--navy)}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.n{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+.wrap{max-width:980px;margin:0 auto;padding-left:28px;padding-right:28px}
+
+/* ===== hero ===== */
+.hero{background:var(--navy);color:var(--on-navy);padding:18px 0 46px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:auto -10% -60% auto;width:520px;height:520px;border-radius:50%;background:radial-gradient(closest-side,rgba(31,79,216,.55),transparent);pointer-events:none}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;position:relative;z-index:1}
+.brand{display:flex;align-items:baseline;gap:12px}
+.mark{font-weight:700;font-size:22px;letter-spacing:-.02em}
+.mark i{font-style:normal;color:#7B9BFF}
+.ttl{color:var(--on-navy-muted);font-size:14px}
+.tabs{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--navy-line);border-radius:999px}
+.tabs button{border:0;background:transparent;color:var(--on-navy-muted);padding:7px 16px;border-radius:999px;cursor:pointer;font-size:14px;font-weight:500}
+.tabs button[aria-selected="true"]{background:var(--on-navy);color:#0C1838;font-weight:600}
+.sentence{position:relative;z-index:1;margin:44px 0 0;font-size:clamp(24px,4.4vw,44px);font-weight:600;line-height:1.5;max-width:22em}
+.sentence label{display:inline}
+.big{background:transparent;border:0;border-bottom:3px solid var(--navy-line);color:var(--on-navy);font-weight:700;font-size:1em;padding:0 2px;min-width:2ch;text-align:center;font-variant-numeric:tabular-nums;border-radius:0}
+.big:focus{outline:none;border-bottom-color:#7B9BFF}
+.big:focus-visible{outline:none}
+.sentence .u{color:var(--on-navy-muted);font-weight:500}
+.hint-hero{position:relative;z-index:1;color:var(--on-navy-muted);font-size:14px;margin:14px 0 0}
+
+/* ===== form ===== */
+main{padding:34px 0 10px}
+.block{margin:0 0 34px}
+.block h2{font-size:18px;font-weight:700;margin:0}
+.block .hint{color:var(--muted);font-size:14px;margin:4px 0 0}
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.cards.one{grid-template-columns:minmax(0,320px)}
+.card{display:flex;flex-direction:column;gap:3px;text-align:right;border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:16px 18px;cursor:pointer}
+.card:hover{border-color:var(--brand)}
+.card[aria-pressed="true"]{background:var(--sel);border-color:var(--sel);color:var(--sel-ink)}
+.c-name{font-weight:700;font-size:17px}
+.c-price{font-weight:600;font-size:15px;color:var(--brand)}
+.card[aria-pressed="true"] .c-price{color:var(--sel-ink)}
+.c-terms{color:var(--muted);font-size:13px}
+.card[aria-pressed="true"] .c-terms{color:var(--sel-muted)}
+
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px 16px}
+.f{display:flex;flex-direction:column;gap:6px;min-width:0}
+.f > span{font-size:13.5px;font-weight:500}
+.f small{color:var(--muted);font-size:12.5px}
+.f.inline{flex-direction:row;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}
+.inp{position:relative}
+.inp input{width:100%;border:1px solid var(--line);background:var(--field);border-radius:10px;padding:10px 12px 10px 34px;min-height:46px;font-size:17px;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.inp input:disabled{opacity:.45}
+.inp .unit{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:15px;pointer-events:none}
+.inp.sm input{min-height:40px;font-size:15px;width:110px}
+.panel-box{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+.switch{display:inline-flex;align-items:center;gap:9px;cursor:pointer;font-size:14.5px;font-weight:500}
+.switch input{width:18px;height:18px;accent-color:var(--brand)}
+.seg{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+.seg button{border:0;background:transparent;padding:5px 16px;border-radius:999px;cursor:pointer;font-size:13.5px;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--sel);color:var(--sel-ink);font-weight:600}
+.addon{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px;padding:12px 16px;border:1px dashed var(--line);border-radius:12px;background:var(--surface)}
+.addon .c-terms{font-size:13px}
+
+/* ===== results: a tray of terminal slips ===== */
+.results{background:var(--tray);border-radius:22px;padding:28px 26px 34px;margin:6px 0 30px}
+.results > h2{font-size:15px;font-weight:600;color:var(--muted);margin:0 0 6px}
+.verdict{margin:0 0 6px;font-size:clamp(22px,3.2vw,30px);font-weight:700;line-height:1.3}
+.verdict.good{color:var(--ok)}
+.verdict.neutral{color:var(--warn)}
+.v-sub{margin:0 0 24px;font-size:15.5px}
+.empty{color:var(--muted);margin:0 0 22px;font-size:15px}
+.slips{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:26px 20px;align-items:start}
+.slip{position:relative;background:var(--paper);padding:20px 20px 22px;filter:drop-shadow(0 1px 1px var(--shadow)) drop-shadow(0 8px 14px var(--shadow));margin-bottom:10px}
+.slip::after{content:"";position:absolute;left:0;right:0;bottom:-9px;height:10px;
+  background:linear-gradient(135deg,var(--paper) 50%,transparent 50%) 0 0/14px 10px repeat-x,
+             linear-gradient(225deg,var(--paper) 50%,transparent 50%) 0 0/14px 10px repeat-x}
+.s-head{padding-bottom:12px;margin-bottom:10px;border-bottom:1px dashed var(--paper-line)}
+.s-name{display:block;font-weight:700;font-size:17px;padding-inline-end:96px}
+.s-sub{display:block;color:var(--muted);font-size:13px}
+dl.lines{margin:0}
+dl.lines div{display:flex;align-items:baseline;gap:6px;font-size:13.5px;padding:3px 0}
+dl.lines dt{color:var(--muted)}
+dl.lines .ld{flex:1;border-bottom:1px dotted var(--paper-line);transform:translateY(-4px);min-width:12px}
+dl.lines dd{margin:0;font-weight:600}
+dl.lines div.hl dt,dl.lines div.hl dd{color:var(--warn)}
+.s-total{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:12px;padding-top:12px;border-top:2px solid var(--ink)}
+.s-total span{font-weight:600}
+.s-total strong{font-size:28px;font-weight:700;line-height:1}
+.s-year{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin-top:6px}
+.slip.win .s-total strong{color:var(--ok)}
+.stamp{position:absolute;top:16px;left:14px;border:2px solid var(--ok);color:var(--ok);border-radius:8px;padding:2px 10px;font-weight:700;font-size:13.5px;transform:rotate(-9deg);background:var(--paper)}
+@media (prefers-reduced-motion:no-preference){
+  .stamp.land{animation:land .42s cubic-bezier(.2,1.6,.4,1) both}
+  @keyframes land{from{transform:rotate(-9deg) scale(1.9);opacity:0}to{transform:rotate(-9deg) scale(1);opacity:1}}
+  .card,.tabs button,.seg button{transition:background-color .15s,border-color .15s,color .15s}
+}
+.tip{margin:26px 0 0;font-size:14.5px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.linkbtn{border:1px solid var(--brand);background:transparent;color:var(--brand);border-radius:999px;padding:4px 14px;cursor:pointer;font-weight:600;font-size:13.5px}
+.linkbtn:hover{background:var(--brand);color:#fff}
+
+footer{color:var(--muted);font-size:13px;display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between;padding:0 0 40px}
+footer p{margin:0}
+footer a{color:var(--brand);font-weight:500}
+
+@media (max-width:640px){
+  .wrap{padding-left:16px;padding-right:16px}
+  .hero{padding-bottom:34px}
+  .tabs{width:100%}
+  .tabs button{flex:1;padding:7px 8px}
+  .sentence{margin-top:30px}
+  .results{padding:22px 16px 28px;border-radius:18px}
+}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div class="bar">
+      <div class="brand"><span class="mark">arbox<i>.</i></span><span class="ttl">מחשבון סליקה</span></div>
+      <div class="tabs" role="tablist" aria-label="סוג השוואה">
+        <button role="tab" id="tab-clearing" data-tab="clearing" aria-controls="panel-clearing">השוואת סליקה</button>
+        <button role="tab" id="tab-arbox" data-tab="arbox" aria-controls="panel-arbox">Arbox מול מערכת אחרת</button>
+      </div>
+    </div>
+    <p class="sentence">
+      מחזור סליקה של
+      <label><span class="n"><input class="big" id="volume" type="text" inputmode="decimal" aria-label="מחזור סליקה חודשי בשקלים"></span></label><span class="u">₪</span>
+      בחודש, ב־<label><span class="n"><input class="big" id="tx" type="text" inputmode="numeric" aria-label="מספר עסקאות בחודש"></span></label>
+      עסקאות
+    </p>
+    <p class="hint-hero">לחצו על המספרים כדי לשנות אותם</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="panel-clearing" role="tabpanel" aria-labelledby="tab-clearing">
+    <section class="block">
+      <div class="head"><h2>חבילת Grow</h2></div>
+      <div class="cards" id="growCards"></div>
+    </section>
+    <section class="block">
+      <div class="head"><h2>Pelecard</h2></div>
+      <div class="cards one" id="peleCards"></div>
+      <label class="f inline"><span>אחוז סליקה ב־Pelecard</span>
+        <div class="inp sm"><input class="peleRate" type="number" min="0" max="100" step="0.01" value="0.8" dir="ltr"><span class="unit">%</span></div>
+        <small>ברירת מחדל <span class="n">0.8%</span></small></label>
+    </section>
+    <section class="block">
+      <div class="head">
+        <h2>התנאים של הלקוח היום</h2>
+        <label class="switch"><input type="checkbox" id="curOn">להשוות</label>
+      </div>
+      <div class="panel-box" id="curFields" hidden>
+        <div class="fields">
+          <label class="f"><span>תשלום חודשי קבוע</span>
+            <div class="inp"><input id="curFee" type="number" min="0" placeholder="0" dir="ltr"><span class="unit">₪</span></div></label>
+          <label class="f"><span>עמלת סליקה</span>
+            <div class="inp"><input id="curRate" type="number" min="0" max="100" step="0.01" placeholder="0" dir="ltr"><span class="unit">%</span></div></label>
+          <label class="f"><span>עמלה לעסקה</span>
+            <div class="inp"><input id="curTxFee" type="number" min="0" step="0.01" placeholder="0" dir="ltr"><span class="unit">₪</span></div>
+            <small>אם הספק גובה סכום קבוע על כל עסקה</small></label>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="panel-arbox" role="tabpanel" aria-labelledby="tab-arbox" hidden>
+    <section class="block">
+      <div class="head">
+        <h2>חבילת Arbox</h2>
+        <div class="seg" id="cycle">
+          <button type="button" data-cycle="annual">שנתי</button>
+          <button type="button" data-cycle="monthly">חודשי</button>
+        </div>
+      </div>
+      <div class="cards" id="arboxCards"></div>
+      <label class="f inline"><span>הנחה על המחיר השנתי</span>
+        <div class="inp sm"><input id="disc" type="number" min="0" max="100" step="1" placeholder="0" dir="ltr"><span class="unit">%</span></div>
+        <small id="discNote"></small></label>
+      <div class="addon">
+        <label class="switch"><input type="checkbox" id="wa">להוסיף וואטסאפ</label>
+        <span class="c-terms"><span class="n">59₪</span>/חודש</span>
+      </div>
+    </section>
+    <section class="block">
+      <div class="head"><h2>סליקה דרך Arbox</h2></div>
+      <div class="cards" id="arboxClearCards"></div>
+      <label class="f inline" id="peleRateWrap2" hidden><span>אחוז סליקה ב־Pelecard</span>
+        <div class="inp sm"><input class="peleRate" type="number" min="0" max="100" step="0.01" value="0.8" dir="ltr"><span class="unit">%</span></div>
+        <small>ברירת מחדל <span class="n">0.8%</span></small></label>
+    </section>
+    <section class="block">
+      <div class="head"><div><h2>המערכת הנוכחית של הלקוח</h2><p class="hint">מנוי וסליקה, כפי שהלקוח משלם היום.</p></div></div>
+      <div class="panel-box">
+        <div class="fields">
+          <label class="f"><span>מנוי חודשי למערכת</span>
+            <div class="inp"><input id="oSys" type="number" min="0" placeholder="0" dir="ltr"><span class="unit">₪</span></div></label>
+          <label class="f"><span>תשלום קבוע לסליקה</span>
+            <div class="inp"><input id="oFixed" type="number" min="0" placeholder="0" dir="ltr"><span class="unit">₪</span></div></label>
+          <label class="f"><span>עמלת סליקה</span>
+            <div class="inp"><input id="oRate" type="number" min="0" max="100" step="0.01" placeholder="0" dir="ltr"><span class="unit">%</span></div></label>
+          <label class="f"><span>עמלה לעסקה</span>
+            <div class="inp"><input id="oTxFee" type="number" min="0" step="0.01" placeholder="0" dir="ltr"><span class="unit">₪</span></div></label>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="results" aria-live="polite">
+    <h2>תוצאות ההשוואה</h2>
+    <div id="results"></div>
+  </section>
+
+  <footer>
+    <p>החישוב מבוסס על מחירון פומבי. ייתכנו הבדלים לפי הסכם אישי.</p>
+    <a href="https://media.base44.com/files/public/69ca6398db8b7d382c0d61d0/e786c0d7f_Grow__Arbox.pdf" target="_blank" rel="noopener noreferrer">תנאי Grow המלאים (PDF)</a>
+  </footer>
+</main>
+
+<script>
+/* ===== מחירון: המקום היחיד לעדכון מחירים ===== */
+const P = {
+  excessFee: 0.5,        // לכל עסקה מעל התקרה ב־Grow
+  whatsapp: 59,          // תוספת וואטסאפ לחודש
+  peleDefaultRate: 0.8,  // אחוז ברירת מחדל ב־Pelecard
+  grow: [
+    { id: "grow_basic",    name: "Basic",    fee: 59, rate: 0.9,  included: 100 },
+    { id: "grow_standard", name: "Standard", fee: 59, rate: 0.75, included: 100 },
+    { id: "grow_pro",      name: "Pro",      fee: 99, rate: 0.69, included: 200 }
+  ],
+  pelecard: { id: "pelecard", name: "Pelecard", label: "כל חבילה", fee: 145, rate: 0.8, included: null },
+  arbox: [
+    { id: "basic",    name: "Basic",    annual: 222, monthly: 268 },
+    { id: "standard", name: "Standard", annual: 471, monthly: 568 },
+    { id: "pro",      name: "Pro",      annual: 969, monthly: 1168 }
+  ]
+};
+const CLEARING = [
+  ...P.grow.map(g => ({ ...g, full: "Grow " + g.name })),
+  { ...P.pelecard, full: "Pelecard" }
+];
+
+const S = {
+  tab: "clearing", volume: 50000, tx: 150,
+  grow: "grow_standard", curOn: false, curFee: 0, curRate: 0, curTxFee: 0,
+  arboxPkg: "standard", cycle: "annual", disc: 0, arboxClear: "grow_standard",
+  oSys: 0, oFixed: 0, oRate: 0, oTxFee: 0, wa: false
+};
+
+const $ = id => document.getElementById(id);
+const R = n => Math.round(n);
+const money = n => `<span class="n">${R(n).toLocaleString("he-IL")}₪</span>`;
+const pct = n => `<span class="n">${n}%</span>`;
+const sum = lines => lines.reduce((a, x) => a + x.v, 0);
+const num = v => { const n = parseFloat(v); return isFinite(n) && n > 0 ? n : 0; };
+const byId = id => CLEARING.find(c => c.id === id);
+
+/* ===== חישובים ===== */
+function clearingLines(opt, feeLabel) {
+  const lines = [
+    { l: feeLabel || "מנוי חודשי", v: R(opt.fee) },
+    { l: `עמלת סליקה (${pct(opt.rate)})`, v: R(S.volume * opt.rate / 100) }
+  ];
+  if (opt.included != null && S.tx > opt.included) {
+    const extra = S.tx - opt.included;
+    lines.push({ l: `<span class="n">${extra}</span> עסקאות מעל <span class="n">${opt.included}</span>, <span class="n">${P.excessFee}₪</span> לעסקה`, v: R(extra * P.excessFee), hl: true });
+  }
+  return lines;
+}
+const clearingTotal = opt => sum(clearingLines(opt));
+const cheapest = list => list.reduce((best, o) => clearingTotal(o) < clearingTotal(best) ? o : best);
+
+function curLines() {
+  const lines = [];
+  if (S.curFee) lines.push({ l: "תשלום חודשי קבוע", v: R(S.curFee) });
+  if (S.curRate) lines.push({ l: `עמלת סליקה (${pct(S.curRate)})`, v: R(S.volume * S.curRate / 100) });
+  if (S.curTxFee) lines.push({ l: `עמלה לעסקה (<span class="n">${S.tx} × ${S.curTxFee}₪</span>)`, v: R(S.tx * S.curTxFee) });
+  return lines;
+}
+function otherLines() {
+  const lines = [];
+  if (S.oSys) lines.push({ l: "מנוי חודשי למערכת", v: R(S.oSys) });
+  if (S.oFixed) lines.push({ l: "תשלום קבוע לסליקה", v: R(S.oFixed) });
+  if (S.oRate) lines.push({ l: `עמלת סליקה (${pct(S.oRate)})`, v: R(S.volume * S.oRate / 100) });
+  if (S.oTxFee) lines.push({ l: `עמלה לעסקה (<span class="n">${S.tx} × ${S.oTxFee}₪</span>)`, v: R(S.tx * S.oTxFee) });
+  return lines;
+}
+function arboxFee() {
+  const pkg = P.arbox.find(p => p.id === S.arboxPkg);
+  const base = S.cycle === "annual" ? pkg.annual : pkg.monthly;
+  return S.cycle === "annual" && S.disc ? base * (1 - S.disc / 100) : base;
+}
+
+/* ===== כרטיסי חבילות ===== */
+function clearingCard(opt, selected) {
+  return `<button type="button" class="card" data-id="${opt.id}" aria-pressed="${selected}">
+    <span class="c-name">${opt.full || opt.name}</span>
+    <span class="c-price"><span class="n">${opt.fee}₪</span>/חודש + ${pct(opt.rate)}</span>
+    <span class="c-terms">${opt.included != null ? `עד <span class="n">${opt.included}</span> עסקאות` : opt.label}</span>
+  </button>`;
+}
+function withFocus(container, html) {
+  const a = document.activeElement;
+  const keep = a && container.contains(a) ? a.dataset.id : null;
+  container.innerHTML = html;
+  if (keep) { const el = container.querySelector(`[data-id="${keep}"]`); if (el) el.focus(); }
+}
+function renderCards() {
+  withFocus($("growCards"), P.grow.map(g => clearingCard(byId(g.id), g.id === S.grow)).join(""));
+  withFocus($("peleCards"), clearingCard(byId("pelecard"), true));
+  withFocus($("arboxCards"), P.arbox.map(p => {
+    const base = S.cycle === "annual" ? p.annual : p.monthly;
+    const disc = S.cycle === "annual" && S.disc ? `<span class="c-terms"><span class="n">${R(base * (1 - S.disc / 100))}₪</span> אחרי הנחה של ${pct(S.disc)}</span>` : "";
+    return `<button type="button" class="card" data-id="${p.id}" aria-pressed="${p.id === S.arboxPkg}">
+      <span class="c-name">${p.name}</span>
+      <span class="c-price"><span class="n">${base}₪</span>/חודש</span>
+      <span class="c-terms">${S.cycle === "annual" ? "מחיר שנתי" : "מחיר חודשי"}</span>
+      ${disc}
+    </button>`;
+  }).join(""));
+  withFocus($("arboxClearCards"), CLEARING.map(c => clearingCard(c, c.id === S.arboxClear)).join(""));
+  document.querySelectorAll("#cycle button").forEach(b => b.setAttribute("aria-pressed", b.dataset.cycle === S.cycle));
+  $("disc").disabled = S.cycle !== "annual";
+  $("discNote").textContent = S.cycle === "annual" ? "" : "רק בחיוב שנתי";
+  $("peleRateWrap2").hidden = S.arboxClear !== "pelecard";
+}
+
+/* ===== תוצאות: פתקי סליקה ===== */
+let lastWinner = null;
+function slip(key, title, sub, lines, win, land) {
+  const t = sum(lines);
+  return `<article class="slip${win ? " win" : ""}">
+    ${win ? `<span class="stamp${land ? " land" : ""}">הכי משתלם</span>` : ""}
+    <div class="s-head"><span class="s-name">${title}</span>${sub ? `<span class="s-sub">${sub}</span>` : ""}</div>
+    <dl class="lines">${lines.map(x => `<div${x.hl ? ' class="hl"' : ""}><dt>${x.l}</dt><span class="ld"></span><dd>${money(x.v)}</dd></div>`).join("")}</dl>
+    <div class="s-total"><span>סה״כ לחודש</span><strong>${money(t)}</strong></div>
+    <div class="s-year"><span>בשנה</span><span>${money(t * 12)}</span></div>
+  </article>`;
+}
+function slips(items) {
+  // items: [{key,title,sub,lines}]
+  const totals = items.map(i => sum(i.lines));
+  const min = Math.min(...totals);
+  const winners = items.filter((_, k) => totals[k] === min);
+  const winKey = items.length > 1 && winners.length === 1 ? S.tab + ":" + winners[0].key : null;
+  const land = winKey && winKey !== lastWinner;
+  lastWinner = winKey;
+  return `<div class="slips">${items.map((i, k) => slip(i.key, i.title, i.sub, i.lines, winKey && totals[k] === min, land)).join("")}</div>`;
+}
+const verdict = (main, sub, tone) => `<p class="verdict ${tone}">${main}</p><p class="v-sub">${sub || ""}</p>`;
+function tipFor(currentId, candidates, key) {
+  const best = cheapest(candidates);
+  if (best.id === currentId) return "";
+  const diff = clearingTotal(byId(currentId)) - clearingTotal(best);
+  if (diff <= 0) return "";
+  return `<p class="tip">בנתונים האלה ${best.full} זולה יותר ב־${money(diff)} בחודש. <button type="button" class="linkbtn" data-switch="${best.id}" data-key="${key}">לעבור ל־${best.full}</button></p>`;
+}
+
+function clearingResults() {
+  if (!S.volume) { lastWinner = null; return `<p class="empty">הזינו מחזור סליקה חודשי כדי לראות את החישוב.</p>`; }
+  const g = byId(S.grow), p = byId("pelecard");
+  const gl = clearingLines(g), pl = clearingLines(p);
+  const gt = sum(gl), pt = sum(pl);
+  const cl = S.curOn ? curLines() : [];
+  const hasCur = cl.length > 0, ct = sum(cl);
+  let html;
+  if (hasCur) {
+    const best = gt <= pt ? g : p, diff = ct - Math.min(gt, pt);
+    html = diff > 0 ? verdict(`מעבר ל־${best.full} חוסך ${money(diff)} בחודש`, `${money(diff * 12)} בשנה לעומת התנאים של היום`, "good")
+      : diff < 0 ? verdict(`התנאים של היום זולים ב־${money(-diff)} בחודש`, `לעומת ${best.full}`, "neutral")
+      : verdict("אותה עלות כמו התנאים של היום", `לעומת ${best.full}`, "neutral");
+  } else {
+    const diff = pt - gt;
+    html = diff > 0 ? verdict(`${g.full} זולה מ־Pelecard ב־${money(diff)} בחודש`, `${money(diff * 12)} בשנה`, "good")
+      : diff < 0 ? verdict(`Pelecard זולה מ־${g.full} ב־${money(-diff)} בחודש`, `${money(-diff * 12)} בשנה`, "neutral")
+      : verdict(`${g.full} ו־Pelecard עולות אותו דבר`, "", "neutral");
+  }
+  if (S.curOn && !hasCur) html += `<p class="empty">הזינו את התנאים של הלקוח כדי להשוות אליהם.</p>`;
+  const items = [
+    { key: g.id, title: g.full, sub: `עד ${g.included} עסקאות`, lines: gl },
+    { key: "pelecard", title: "Pelecard", sub: p.label, lines: pl }
+  ];
+  if (hasCur) items.push({ key: "current", title: "התנאים של היום", sub: "הספק הנוכחי", lines: cl });
+  return html + slips(items) + tipFor(S.grow, P.grow.map(x => byId(x.id)), "grow");
+}
+
+function arboxResults() {
+  const pkg = P.arbox.find(p => p.id === S.arboxPkg);
+  const c = byId(S.arboxClear);
+  const discTxt = S.cycle === "annual" && S.disc ? `, ${pct(S.disc)} הנחה` : "";
+  const al = [{ l: `מנוי Arbox (${S.cycle === "annual" ? "שנתי" : "חודשי"}${discTxt})`, v: R(arboxFee()) }];
+  if (S.wa) al.push({ l: "תוספת וואטסאפ", v: P.whatsapp });
+  al.push(...clearingLines(c, `מנוי סליקה`));
+  const at = sum(al), ol = otherLines(), ot = sum(ol);
+  let html = "";
+  if (ol.length) {
+    const diff = ot - at;
+    html = diff > 0 ? verdict(`Arbox חוסכת ללקוח ${money(diff)} בחודש`, `${money(diff * 12)} בשנה, כולל מנוי וסליקה`, "good")
+      : diff < 0 ? verdict(`המערכת הנוכחית זולה ב־${money(-diff)} בחודש`, "כולל מנוי וסליקה", "neutral")
+      : verdict("אותה עלות חודשית", "כולל מנוי וסליקה", "neutral");
+  } else {
+    html = `<p class="empty">הזינו את העלויות של המערכת הנוכחית כדי לראות כמה הלקוח חוסך.</p>`;
+  }
+  const items = [{ key: "arbox", title: `Arbox ${pkg.name}`, sub: `סליקה: ${c.full}${S.wa ? ", כולל וואטסאפ" : ""}`, lines: al }];
+  if (ol.length) items.push({ key: "other", title: "המערכת הנוכחית", sub: "מנוי וסליקה", lines: ol });
+  if (!ol.length) lastWinner = null;
+  return html + slips(items) + (S.volume ? tipFor(S.arboxClear, CLEARING, "arboxClear") : "");
+}
+
+function render() {
+  renderCards();
+  $("results").innerHTML = S.tab === "clearing" ? clearingResults() : arboxResults();
+}
+
+/* ===== שדות גדולים בראש העמוד ===== */
+function bindBig(id, key, isInt) {
+  const el = $(id);
+  const fit = () => { el.style.width = Math.max(2, el.value.length + 0.6) + "ch"; };
+  const show = () => { el.value = S[key] ? S[key].toLocaleString("en-US") : ""; fit(); };
+  el.addEventListener("input", () => {
+    let v = num(el.value.replace(/[^\d.]/g, ""));
+    if (isInt) v = Math.floor(v);
+    S[key] = v; fit(); render();
+  });
+  el.addEventListener("focus", () => { el.value = S[key] ? String(S[key]) : ""; fit(); el.select(); });
+  el.addEventListener("blur", show);
+  el.addEventListener("keydown", e => { if (e.key === "Enter") el.blur(); });
+  show();
+}
+bindBig("volume", "volume", false);
+bindBig("tx", "tx", true);
+
+/* ===== אירועים ===== */
+["curFee", "curRate", "curTxFee", "oSys", "oFixed", "oRate", "oTxFee", "disc"].forEach(k => {
+  $(k).addEventListener("input", e => {
+    let v = num(e.target.value);
+    if ((k === "disc" || k === "curRate" || k === "oRate") && v > 100) { v = 100; e.target.value = 100; }
+    S[k] = v; render();
+  });
+});
+$("curOn").addEventListener("change", e => { S.curOn = e.target.checked; $("curFields").hidden = !S.curOn; render(); });
+$("wa").addEventListener("change", e => { S.wa = e.target.checked; render(); });
+document.querySelectorAll(".peleRate").forEach(inp => inp.addEventListener("input", e => {
+  let v = parseFloat(e.target.value);
+  v = isFinite(v) && v >= 0 ? Math.min(v, 100) : P.peleDefaultRate;
+  if (v === 100) e.target.value = 100;
+  P.pelecard.rate = v; byId("pelecard").rate = v;
+  document.querySelectorAll(".peleRate").forEach(o => { if (o !== e.target) o.value = v; });
+  render();
+}));
+$("growCards").addEventListener("click", e => { const b = e.target.closest(".card"); if (b) { S.grow = b.dataset.id; render(); } });
+$("arboxCards").addEventListener("click", e => { const b = e.target.closest(".card"); if (b) { S.arboxPkg = b.dataset.id; render(); } });
+$("arboxClearCards").addEventListener("click", e => { const b = e.target.closest(".card"); if (b) { S.arboxClear = b.dataset.id; render(); } });
+$("cycle").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { S.cycle = b.dataset.cycle; render(); } });
+$("results").addEventListener("click", e => { const b = e.target.closest("[data-switch]"); if (b) { S[b.dataset.key] = b.dataset.switch; render(); } });
+
+function setTab(t) {
+  S.tab = t === "arbox" ? "arbox" : "clearing";
+  document.querySelectorAll(".tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === S.tab));
+  $("panel-clearing").hidden = S.tab !== "clearing";
+  $("panel-arbox").hidden = S.tab !== "arbox";
+  render();
+}
+document.querySelector(".tabs").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (location.hash !== "#" + b.dataset.tab) location.hash = b.dataset.tab; else setTab(b.dataset.tab);
+});
+window.addEventListener("hashchange", () => setTab(location.hash.slice(1)));
+setTab(location.hash.slice(1));
+</script>
+</body>
+</html>
